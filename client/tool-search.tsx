@@ -39,7 +39,9 @@ export function ToolSearch({
           borderRadius: CONTROL_HEIGHT / 2,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: colors.surface1,
+          borderWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: colors.surface2,
         }}
       >
         <Icon name="Search" size={15} color={colors.foreground} />
@@ -57,7 +59,9 @@ export function ToolSearch({
         paddingStart: 10,
         paddingEnd: 8,
         borderRadius: CONTROL_HEIGHT / 2,
-        backgroundColor: colors.surface1,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.surface0,
       }}
     >
       <Icon name="Search" size={14} color={colors.foregroundMuted} />
@@ -94,7 +98,9 @@ export function SortButton({ direction, onPress, theme }: { direction: SortDirec
         borderRadius: CONTROL_HEIGHT / 2,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: colors.surface1,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.surface2,
       }}
     >
       <Text style={{ color: colors.foreground, fontSize: 13, fontWeight: "600" }}>{direction === "asc" ? "A–Z" : "Z–A"}</Text>

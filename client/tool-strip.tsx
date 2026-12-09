@@ -49,7 +49,9 @@ function Tab({
         gap: 6,
         paddingHorizontal: 12,
         borderRadius: 999,
-        backgroundColor: active ? colors.accent : colors.surface1,
+        borderWidth: 1,
+        borderColor: active ? colors.accent : colors.border,
+        backgroundColor: active ? colors.accent : colors.surface2,
         opacity: entry.disabled ? 0.5 : 1,
       }}
     >
@@ -76,7 +78,9 @@ function Arrow({ direction, enabled, onPress, theme }: { direction: Direction; e
         borderRadius: 14,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: theme.colors.surface1,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.surface2,
         opacity: enabled ? 1 : 0.35,
       }}
     >

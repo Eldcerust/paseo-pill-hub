@@ -36,7 +36,19 @@ class ToolBoundary extends Component<{ name: string; theme: PluginTheme; childre
  * reported in so the cause is visible. The same facts go to the log, which is all there is to read
  * when this happens on a phone.
  */
-function NoTools({ agentId, theme, width, minHeight }: { agentId: string; theme: PluginTheme; width: number | `${number}%`; minHeight?: number }) {
+function NoTools({
+  agentId,
+  theme,
+  compact,
+  width,
+  minHeight,
+}: {
+  agentId: string;
+  theme: PluginTheme;
+  compact: boolean;
+  width: number | `${number}%`;
+  minHeight?: number | undefined;
+}) {
   const [asked, setAsked] = useState(0);
   const facts = popoverFacts();
   const { summary, hint, details } = describeNoTools(facts);
@@ -49,7 +61,16 @@ function NoTools({ agentId, theme, width, minHeight }: { agentId: string; theme:
   }, []);
   const colors = theme.colors;
   return (
-    <View style={{ width, minHeight, gap: 8 }}>
+    <View
+      style={{
+        width,
+        maxWidth: "100%",
+        minHeight,
+        paddingHorizontal: compact ? 14 : 12,
+        paddingVertical: 12,
+        gap: 8,
+      }}
+    >
       <Text style={{ color: colors.foreground, fontSize: 14, fontWeight: "600" }}>No tools detected</Text>
       <Text style={{ color: colors.foreground, fontSize: 13 }}>{summary}</Text>
       <Text style={{ color: colors.foregroundMuted, fontSize: 13 }}>{hint}</Text>
@@ -60,7 +81,15 @@ function NoTools({ agentId, theme, width, minHeight }: { agentId: string; theme:
           reattachTools();
           setAsked((count) => count + 1);
         }}
-        style={{ alignSelf: "flex-start", paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: colors.surface1 }}
+        style={{
+          alignSelf: "flex-start",
+          paddingHorizontal: 14,
+          paddingVertical: 9,
+          borderRadius: 999,
+          borderWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: colors.surface2,
+        }}
       >
         <Text style={{ color: colors.foreground, fontSize: 13, fontWeight: "600" }}>Reconnect tools</Text>
       </Pressable>
@@ -137,10 +166,23 @@ function AgentTools(props: PluginButtonContentProps & { context: "agent" }) {
   // A phone's sheet does not re-anchor when its content grows, so the tool area keeps one height.
   const toolHeight = layout.compact ? sheetToolHeight(windowHeight, limit) : undefined;
 
-  const width = layout.compact ? "100%" : 392;
+  // Paseo 0.20 hands plugin popovers a raw bounded canvas (maxWidth 420, maxHeight 440 on wide
+  // layouts) with no outer padding or host scroll wrapper. Owning 12px padding at 416px outer
+  // width preserves the 392px inner width every hosted tool expects.
+  const width = layout.compact ? "100%" : 416;
   // The empty view is as tall as the full one (tool area plus the 44px header row), so tools
   // attaching to it later do not grow the sheet either.
-  if (entries.length === 0) return <NoTools agentId={agentId} theme={theme} width={width} minHeight={toolHeight === undefined ? undefined : toolHeight + 44} />;
+  if (entries.length === 0) {
+    return (
+      <NoTools
+        agentId={agentId}
+        theme={theme}
+        compact={layout.compact}
+        width={width}
+        minHeight={toolHeight === undefined ? undefined : toolHeight + 44}
+      />
+    );
+  }
 
   // The hub's own order decides which tool opens when none was chosen; the strip only displays it sorted.
   const matches = filterTools(entries, query);
@@ -177,9 +219,31 @@ function AgentTools(props: PluginButtonContentProps & { context: "agent" }) {
       </ToolBoundary>
     ) : null;
 
+  // Paseo caps desktop popovers at 440px and no longer provides a host scroll wrapper. Keep the
+  // header row pinned above the tool area and scroll taller tools inside the bounded desktop height.
+  const desktopScrollMaxHeight = limit ?? 365;
+  const scrollHeight = layout.compact ? limit : desktopScrollMaxHeight;
+
   return (
-    <View style={{ width, gap: 10 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+    <View
+      style={{
+        width,
+        maxWidth: "100%",
+        paddingHorizontal: layout.compact ? 14 : 12,
+        paddingVertical: 12,
+        gap: 8,
+      }}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+          paddingBottom: 8,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.colors.border,
+        }}
+      >
         <ToolSearch open={searching} query={query} onOpen={() => setSearching(true)} onChange={search} onClose={closeSearch} theme={theme} />
         {matches.length > 0 ? (
           <ToolStrip entries={sortTools(matches, direction)} activeId={active?.toolId} theme={theme} onSelect={choose} />
@@ -196,8 +260,8 @@ function AgentTools(props: PluginButtonContentProps & { context: "agent" }) {
       </View>
       {/* On a phone the area holds one height whichever tool shows, so the sheet never has to grow. */}
       <View style={toolHeight === undefined ? undefined : { minHeight: toolHeight }}>
-        {tool && limit ? (
-          <ScrollView style={{ maxHeight: limit }} nestedScrollEnabled showsVerticalScrollIndicator>
+        {tool && scrollHeight ? (
+          <ScrollView style={{ maxHeight: scrollHeight }} nestedScrollEnabled showsVerticalScrollIndicator>
             {tool}
           </ScrollView>
         ) : (
